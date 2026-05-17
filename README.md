@@ -32,16 +32,43 @@ If you don't have this set up yet, ask Saparja Dey (sdey@pingidentity.com).
 
 ## How to use it
 
-### Step 1 — Open Claude Code in this folder
+### Step 1 — Clone the repository to your machine
+
+If you haven't done this before: cloning downloads a copy of this repository from GitHub onto your computer so you can use it locally.
+
+Open a terminal (on Mac: press `Cmd + Space`, type `Terminal`, press Enter) and run:
 
 ```
-cd ~/Documents/dv-grooming-agent
+git clone https://github.com/sdey_pingcorp/dv-grooming-agent.git
+```
+
+This creates a folder called `dv-grooming-agent` wherever your terminal is currently pointing. If you want it in a specific place, `cd` into that folder first. For example, to put it in your home folder:
+
+```
+cd ~
+git clone https://github.com/sdey_pingcorp/dv-grooming-agent.git
+```
+
+> **Already cloned it before?** Just pull the latest changes instead:
+> ```
+> cd dv-grooming-agent
+> git pull
+> ```
+
+### Step 2 — Open Claude Code in the repo folder
+
+Navigate into the folder you just cloned and launch Claude Code:
+
+```
+cd dv-grooming-agent
 claude
 ```
 
+If you cloned it somewhere other than your home folder, adjust the path accordingly — for example `cd ~/Documents/dv-grooming-agent` if you cloned it into Documents.
+
 Claude will automatically read `CLAUDE.md` and know all the pipeline rules.
 
-### Step 2 — Paste your epic input into the chat
+### Step 3 — Paste your epic input into the chat
 
 Copy the template below into the Claude Code chat and fill in the fields. You don't need to edit any files — Claude writes the working input file automatically.
 
@@ -66,7 +93,7 @@ The template is also available in `inputs/epic_input.sample.md` for reference.
 
 **You don't need to be detailed or polished.** The pipeline is designed to work from rough notes. The more context you give, the better the output — but a few sentences is enough to start.
 
-### Step 3 — Run the pipeline
+### Step 4 — Run the pipeline
 
 After pasting your input, type:
 
