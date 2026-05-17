@@ -16,7 +16,7 @@ From a few sentences of rough input, the pipeline creates:
 | **DOCS ticket — Developer Doc** | Consolidated: setup guide + auth reference + tool reference + migration guide + architecture |
 | **DOCS ticket — Release Note** | GA announcement with breaking changes and links |
 | **DOCS ticket — Troubleshooting Guide** | Auth errors, tool call failures, client-specific quirks (created only if relevant) |
-| **UX ticket (DV project)** | Single consolidated ticket covering all UX surfaces (created only if UI work is genuinely needed) |
+| **UX ticket (UX project)** | Single consolidated ticket covering all UX surfaces (created only if UI work is genuinely needed) |
 
 All tickets are labeled `dv-grooming-agent` and linked to the epic.
 
@@ -41,11 +41,11 @@ claude
 
 Claude will automatically read `CLAUDE.md` and know all the pipeline rules.
 
-### Step 2 — Fill in your epic input
+### Step 2 — Paste your epic input into the chat
 
-Open `inputs/epic_input.md` and fill in the template:
+Copy the template below into the Claude Code chat and fill in the fields. You don't need to edit any files — Claude writes the working input file automatically.
 
-```markdown
+```
 ## Epic Title
 Migrate DaVinci MCP Server from Local to Remote (Hosted) MCP
 
@@ -60,25 +60,37 @@ DV
 
 ## Known Dependencies
 DV-23363 (spike on hosting options)
-
-## What to skip
-(leave blank to run full pipeline)
-
-## Notes for PM Agent
-(any decisions already made, e.g. "OAuth PKCE is confirmed, not negotiable")
 ```
+
+The template is also available in `inputs/epic_input.sample.md` for reference.
 
 **You don't need to be detailed or polished.** The pipeline is designed to work from rough notes. The more context you give, the better the output — but a few sentences is enough to start.
 
 ### Step 3 — Run the pipeline
 
-In Claude Code, type:
+After pasting your input, type:
 
 ```
-Run the grooming pipeline for this input.
+/groom
 ```
 
 That's it. Claude runs all 11 agents, creates all the Jira tickets, and gives you a summary with links at the end.
+
+---
+
+## Available commands
+
+| Command | What it does |
+|---|---|
+| `/groom` | Full pipeline — structures your input, creates the epic and all linked tickets |
+| `/dry-run` | Preview only — shows you the fully groomed epic description without creating any Jira tickets |
+| `/update-epic DV-XXXXX` | Refresh an existing epic — re-runs the review agents and updates AC, open questions, QA, performance, and risks in place, without creating duplicate tickets |
+
+### When to use each
+
+- **Starting a new epic?** → `/groom`
+- **Not sure if the epic is ready to go into Jira yet?** → `/dry-run` first, then `/groom` when it looks right
+- **Scope changed after grooming, or engineering pushed back?** → `/update-epic DV-XXXXX`
 
 ---
 
@@ -119,8 +131,13 @@ Total runtime: approximately 5–10 minutes.
 | **Context** | Yes | What is it, why are we doing it, what constraints exist. Rough is fine. |
 | **Jira Project** | Yes | Usually `DV`. |
 | **Known Dependencies** | Recommended | Any spike tickets, related epics, or Confluence pages. Copy the ticket key (e.g. `DV-23363`) or full URL. |
-| **What to skip** | Optional | If you want to skip UX ("Skip UX agent") or troubleshooting doc ("Skip troubleshooting doc"). |
-| **Notes for PM Agent** | Optional | Decisions already locked in. E.g. "Auth mechanism is confirmed OAuth PKCE — do not open this as a question." |
+
+You can also add any of the following to your pasted input:
+
+| Optional addition | Example |
+|---|---|
+| **What to skip** | "Skip UX agent" or "Skip troubleshooting doc" |
+| **Notes for PM Agent** | "Auth mechanism is confirmed OAuth PKCE — do not open this as a question." |
 
 ---
 
@@ -139,19 +156,19 @@ You don't need to remind Claude of these — they're encoded in `CLAUDE.md`:
 ## Customizing for your epic
 
 ### Skip an agent
-Add to the "What to skip" field in the input:
+Include this in your pasted input:
 ```
 Skip UX agent
 Skip troubleshooting doc
 ```
 
 ### Change the Jira project
-Change `DV` to any project key in the input. The pipeline will create the epic there.
+Set `## Jira Project` to any project key in your pasted input. The pipeline will create the epic there.
 
-### Add your own notes to a section
-Use "Notes for PM Agent" to pre-answer questions or lock in decisions before the agents run. For example:
+### Lock in decisions before the agents run
+Add a "Notes for PM Agent" section to your pasted input to pre-answer questions or prevent the agents from re-opening decisions you've already made:
 ```
-Notes for PM Agent:
+## Notes for PM Agent
 - Hosting platform is confirmed as Helix — do not list this as an open question
 - This epic has no UI surface — skip UX agent
 - Release note is not needed for this quarter
@@ -165,8 +182,13 @@ Notes for PM Agent:
 dv-grooming-agent/
 ├── README.md                    ← you are here
 ├── CLAUDE.md                    ← pipeline rules (read by Claude automatically)
+├── .claude/
+│   └── commands/
+│       ├── groom.md             ← /groom slash command
+│       ├── dry-run.md           ← /dry-run slash command
+│       └── update-epic.md       ← /update-epic slash command
 ├── inputs/
-│   └── epic_input.md            ← paste your rough epic content here
+│   └── epic_input.sample.md     ← template to copy into your chat (never edited by the pipeline)
 ├── agents/
 │   ├── 01_prompt_creator.md     ← agent instructions
 │   ├── 02_jira_creator.md
@@ -177,7 +199,7 @@ dv-grooming-agent/
 │   ├── 07_risk.md
 │   ├── 08_pm_agent.md
 │   ├── 09_docs_agent.md
-│   └── 10_ux_agent.md
+│   ├── 10_ux_agent.md
 │   └── 11_finalization.md
 └── outputs/                     ← (optional) save past run summaries here
 ```

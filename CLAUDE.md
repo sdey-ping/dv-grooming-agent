@@ -4,18 +4,20 @@ This project automates Jira epic grooming for DaVinci quarterly planning.
 
 ## How to use
 
-Paste your raw epic input directly into the chat, then tell Claude:
+Paste your raw epic input directly into the chat, then use one of the available slash commands:
 
-```
-Run the grooming pipeline for this input.
-```
+| Command | When to use |
+|---|---|
+| `/groom` | Full pipeline — creates the epic and all linked tickets |
+| `/dry-run` | Preview the groomed epic without creating any Jira tickets |
+| `/update-epic DV-XXXXX` | Refresh an existing epic's AC, open questions, QA, performance, and risks |
 
 Claude will write your input to `inputs/epic_input.md` (gitignored — never committed) before running the pipeline. The permanent template lives at `inputs/epic_input.sample.md`.
 
-Claude will run the full 11-agent pipeline end-to-end and produce:
+`/groom` runs the full 11-agent pipeline end-to-end and produces:
 - A fully groomed Jira epic in the DV project
 - Linked DOCS tickets (1 consolidated dev doc + 1 release note + 1 troubleshooting if needed)
-- 1 UX ticket (if UI work is required)
+- 1 UX ticket in the UX project (if UI work is required)
 - All tickets labeled `dv-grooming-agent`
 
 ---
@@ -63,9 +65,10 @@ Claude will run the full 11-agent pipeline end-to-end and produce:
 | Troubleshooting Guide | Auth errors, tool call failures, client-specific quirks | Only if meaningful troubleshooting content exists |
 
 ### UX tickets: max 1 per epic
-- One ticket in the DV project covering all UX surfaces
+- One ticket in the **UX project** (projectKey: `UX`) covering all UX surfaces
 - Consolidate: admin console panel, consent screen, onboarding flow, error states
 - Only create if genuine UI/UX design work is needed (not just docs-site copy/code blocks)
+- Description must include: Overview, UX Surfaces (numbered), Acceptance Criteria, Links
 
 ### DOCS project required fields
 The DOCS project requires `components` and `Document Type` (customfield_10367):
